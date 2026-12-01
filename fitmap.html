@@ -1557,13 +1557,30 @@ async function notifUpdate(alert){
   notifLast = Date.now();
   const D = S.draft, done = D.exercises.reduce((a,e) => a + e.sets.filter(t => t.done).length, 0), total = D.exercises.reduce((a,e) => a + e.sets.length, 0);
   const left = T.end ? Math.max(0, Math.round((T.end - Date.now())/1000)) : 0, mins = Math.floor((Date.now() - D.ts)/60000);
-  const opt = { tag: "fittrack-session", icon: "icons/icon-192.png", badge: "icons/badge-96.png", data: { url: "./#hoy" }, timestamp: D.ts,
-    body: left ? `Siguiente serie a las ${hhmmss(T.end)} · ${done}/${total} series · ${mins} min` : `${done}/${total} series · desde las ${hhmm(D.ts)}`,
-    silent: !alert, renotify: !!alert, requireInteraction: true, ...(alert ? { vibrate: VIBE } : {}) };
-  try { const reg = await navigator.serviceWorker.ready; await reg.showNotification(alert ? "¡Descanso terminado! Siguiente serie" : left ? `Descanso: quedan ${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}` : `${D.title} · ${mins} min`, opt); } catch(e){}
+  const frac = left && T.total ? Math.min(1, (T.end - Date.now()) / (T.total * 1000)) : 0, img = left ? restImages(frac) : null;
+  const opt = { tag: "fittrack-session", icon: img ? img.icon : "icons/icon-192.png", badge: "icons/badge-96.png", data: { url: "./#hoy" }, timestamp: D.ts,
+    body: left ? `${done}/${total} series · ${D.title}` : `${done}/${total} series · desde las ${hhmm(D.ts)}`,
+    silent: !alert, renotify: !!alert, requireInteraction: true, ...(img ? { image: img.image } : {}), ...(alert ? { vibrate: VIBE } : {}) };
+  try { const reg = await navigator.serviceWorker.ready; await reg.showNotification(alert ? "¡Descanso terminado! Siguiente serie" : left ? "Descanso" : `${D.title} · ${mins} min`, opt); } catch(e){}
+}
+/* notifications have no native progress bar: draw one (wide image) and a ring (icon, visible when collapsed) that empty as rest runs out */
+const nCanvas = document.createElement("canvas");
+function restImages(frac){
+  const c = nCanvas;
+  c.width = 800; c.height = 400; let g = c.getContext("2d");
+  g.fillStyle = "#0B0B0C"; g.fillRect(0, 0, 800, 400);
+  g.fillStyle = "#2A2A2F"; g.beginPath(); g.roundRect(40, 150, 720, 100, 50); g.fill();
+  if (frac > 0) { g.fillStyle = "#FF3B30"; g.beginPath(); g.roundRect(40, 150, Math.max(100, 720 * frac), 100, 50); g.fill(); }
+  const image = c.toDataURL("image/png");
+  c.width = 192; c.height = 192; g = c.getContext("2d");
+  g.fillStyle = "#0B0B0C"; g.beginPath(); g.arc(96, 96, 96, 0, Math.PI * 2); g.fill();
+  g.lineWidth = 24; g.lineCap = "round";
+  g.strokeStyle = "#2A2A2F"; g.beginPath(); g.arc(96, 96, 66, 0, Math.PI * 2); g.stroke();
+  if (frac > 0) { g.strokeStyle = "#FF3B30"; g.beginPath(); g.arc(96, 96, 66, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac); g.stroke(); }
+  return { image, icon: c.toDataURL("image/png") };
 }
 function notifClose(){ if (!notifCapable()) return; navigator.serviceWorker.ready.then(r => r.getNotifications({ tag: "fittrack-session" })).then(ns => ns.forEach(n => n.close())).catch(() => {}); }
-setInterval(() => { if (S.draft && Date.now() - notifLast > 20000) notifUpdate(); }, 5000);
+setInterval(() => { if (S.draft && Date.now() - notifLast > (T.end ? 3000 : 20000)) notifUpdate(); }, 1000);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") notifUpdate(); });
 
 const TOUR = [
