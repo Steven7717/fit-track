@@ -780,10 +780,17 @@ async function recoverFromBackup(){
     setTimeout(() => toast("Recuperé tus datos del respaldo automático"), 800); return true;
   } catch(e){ return false; }
 }
+/* inside Claude the page cannot download directly: it goes through the downloads capability */
+let DL = null; if (window.claude?.use) claude.use("downloads").then(d => { DL = d; }).catch(() => {});
 function backupFileName(){ return `fittrack-respaldo-${isoDate(new Date())}.json`; }
 async function downloadBackup(){
   const txt = JSON.stringify({ app: "Fit Track", exported: new Date().toISOString(), cfg: S.cfg, sessions: S.sessions });
   const blob = new Blob([txt], { type: "application/json" });
+  if (DL) {
+    try { await DL.save({ filename: backupFileName(), data: blob }); S.cfg.lastExport = Date.now(); saveCfg(); toast("Respaldo descargado"); render(); }
+    catch(e) { toast(e?.code === "declined" ? "Descarga cancelada" : e?.code === "rate_limited" ? "Espera un momento e inténtalo de nuevo" : "No se pudo descargar aquí: usa “Copiar datos como texto”"); }
+    return;
+  }
   S.cfg.lastExport = Date.now(); saveCfg();
   try {
     const f = new File([blob], backupFileName(), { type: "application/json" });
