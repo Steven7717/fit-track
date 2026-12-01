@@ -20,6 +20,15 @@ def icon(size, pad):
     r(12, 42, 12, 36, 4); r(27, 30, 15, 60, 5); r(42, 55, 36, 10, 3); r(78, 30, 15, 60, 5); r(96, 42, 12, 36, 4)
     return im
 
+def badge(size=96):
+    """Monochrome (white on transparent) dumbbell for the Android status bar."""
+    im = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im); s = size / 120
+    for x, y, w, h, rad in [(12, 42, 12, 36, 4), (27, 30, 15, 60, 5), (42, 55, 36, 10, 3), (78, 30, 15, 60, 5), (96, 42, 12, 36, 4)]:
+        d.rounded_rectangle([x * s, y * s, (x + w) * s, (y + h) * s], radius=rad * s, fill=(255, 255, 255, 255))
+    return im
+
+badge().save(OUT / "icons" / "badge-96.png")
 for name, size, pad in [("icon-192.png", 192, .12), ("icon-512.png", 512, .12), ("maskable-512.png", 512, .22), ("apple-touch-icon.png", 180, .16), ("favicon-32.png", 32, .04)]:
     icon(size, pad).save(OUT / "icons" / name)
 
@@ -53,7 +62,7 @@ app = (ROOT / "fitmap.html").read_text(encoding="utf-8")
 
 version = time.strftime("%Y%m%d%H%M%S")
 sw = """const CACHE = "fittrack-%s";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png", "./icons/badge-96.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {
@@ -63,6 +72,13 @@ self.addEventListener("fetch", e => {
   if (url.origin === location.origin || url.hostname.endsWith("gstatic.com") || url.hostname.endsWith("googleapis.com")) {
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => { if (r.ok || r.type === "opaque") { const cp = r.clone(); caches.open(CACHE).then(c => c.put(req, cp)); } return r; })));
   }
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then(cs => {
+    for (const c of cs) if ("focus" in c) return c.focus();
+    return clients.openWindow("./#hoy");
+  }));
 });
 """ % version
 (OUT / "sw.js").write_text(sw, encoding="utf-8")

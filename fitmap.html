@@ -9,6 +9,8 @@
   --red:#FF3B30; --red-hot:#FF6A60; --red-soft:#3A1513; --red-ink:#FFFFFF;
   --amber:#FFB547; --amber-soft:#3A2A10; --body:#1C1C20; --outline:#C9CAD1;
   --m0:#4A505C; --m1:#6E2A26; --m2:#B8322A; --m3:#FF3B30; --m4:#FF8A80;
+  /* traffic light for the muscle map: what's missing should shout */
+  --t0:#E5342B; --t1:#FF8A1F; --t2:#FFD23F; --t3:#30D158; --t4:#2E9BFF;
   --f-display:"Bebas Neue",Impact,"Arial Narrow",sans-serif;
   --f-body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --r:14px; color-scheme:dark;
@@ -80,7 +82,11 @@ label{font-size:.8rem;color:var(--muted);font-weight:500}
   .mark{animation:lift .5s 1.05s both ease-out}
   .wm-anim{animation:wipe .6s .9s both cubic-bezier(.6,0,.2,1)}
   #phrase{animation:fade .6s 1.4s both}
+  #splash .sp-bar i{animation:spbar var(--sp-ms,5600ms) linear both}
 }
+#splash .sp-bar{width:120px;height:3px;border-radius:2px;background:var(--line);overflow:hidden}
+#splash .sp-bar i{display:block;height:100%;background:var(--red);transform-origin:left}
+@keyframes spbar{from{transform:scaleX(0)}}
 @keyframes slideL{from{opacity:0;transform:translateX(-36px)}}
 @keyframes slideR{from{opacity:0;transform:translateX(36px)}}
 @keyframes grow{from{transform:scaleX(0)}}
@@ -207,9 +213,31 @@ th{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mu
 .alts button{justify-content:space-between;text-align:left;font-weight:500}
 .kpi-big{font-family:var(--f-display);font-size:3.4rem;line-height:.9}
 @media (prefers-reduced-motion:no-preference){.ex,.panel{transition:border-color .2s}}
+/* install banner */
+.install{display:flex;align-items:center;gap:12px;background:var(--red);color:var(--red-ink);border-radius:var(--r);padding:12px 12px 12px 14px;text-decoration:none;border:0;width:100%;text-align:left;font-weight:600}
+.install .ic{flex:none;width:40px;height:40px;border-radius:10px;background:var(--bg);display:grid;place-items:center}
+.install .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.2}
+.install .tx b{font-family:var(--f-display);font-weight:400;font-size:1.45rem;letter-spacing:.04em}
+.install .tx span{font-size:.8rem;font-weight:500;opacity:.9}
+.install .go{flex:none;background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 12px;font-size:.85rem}
+.install-wrap{position:relative}
+.install-wrap .x{position:absolute;top:-8px;right:-6px;min-height:28px;width:28px;padding:0;border-radius:50%;font-size:.8rem;background:var(--surface2)}
+/* tutorial */
+#tour{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center;
+  padding:0 16px calc(78px + env(safe-area-inset-bottom,0px))}
+#tour .card{background:var(--surface);border:1px solid var(--red);border-radius:16px;padding:18px;max-width:560px;width:100%;display:flex;flex-direction:column;gap:12px}
+#tour .dots{display:flex;gap:6px}#tour .dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}#tour .dots i.on{background:var(--red)}
+#tour ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:.9rem}
+nav.tabs a.tour-hi{color:var(--ink)!important;background:var(--red-soft);border-radius:10px;box-shadow:0 0 0 2px var(--red) inset}
+body.touring nav.tabs{z-index:46}
+@media (prefers-reduced-motion:no-preference){nav.tabs a.tour-hi{animation:pulse 1.2s ease-in-out infinite}}
+@keyframes pulse{50%{box-shadow:0 0 0 2px var(--red) inset,0 0 0 6px rgba(255,59,48,.25)}}
+.snaps{display:flex;flex-direction:column;gap:6px}
+.snaps li{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.88rem}
 </style>
 
-<div id="splash" aria-hidden="true"><div class="in"><div id="splash-logo"></div><p id="phrase"></p></div></div>
+<div id="splash" aria-hidden="true"><div class="in"><div id="splash-logo"></div><p id="phrase"></p><div class="sp-bar"><i></i></div></div></div>
+<div id="tour" hidden></div>
 <main id="view"></main>
 <div id="timer" hidden></div>
 <div id="sheet" hidden></div>
@@ -318,7 +346,7 @@ Reglas:
 • Cardio: 20–30 min moderado al terminar cada sesión y 1–2 días extra.
 • Camina 8,000–10,000 pasos al día.
 • Aunque estés en déficit, intenta subir peso o repeticiones cada semana.` },
- { id:"ul4", name:"Torso / Pierna 4 días", days:4, goals:["subir","mantener"], levels:["intermedio","avanzado","principiante"], desc:"Dos días de torso y dos de pierna: uno pesado y uno de volumen. Equilibrio entre fuerza y músculo.", text:`Lunes – Torso fuerza
+ { id:"ul4", name:"Torso / Pierna 4 días", days:4, goals:["subir","definir"], levels:["intermedio","avanzado","principiante"], desc:"Dos días de torso y dos de pierna: uno pesado y uno de volumen. Equilibrio entre fuerza y músculo.", text:`Lunes – Torso fuerza
 • Press banca: 4×5–7
 • Remo con barra: 4×6–8
 • Press militar con mancuernas: 3×8–10
@@ -406,8 +434,8 @@ Reglas:
 • Progresión: sube peso cuando completes el tope de repeticiones en todas las series.
 • Pausa 1 s arriba en hip thrust y patadas.
 • Cardio: 2–3 sesiones de 20–30 min.` },
- { id:"base", name:"Torso / Pierna / Empuje / Jalón 5 días", days:5, goals:["subir","mantener","definir"], levels:["intermedio","avanzado"], desc:"Tu rutina original: cinco días con buen volumen por músculo.", text: BASE_TEXT },
- { id:"str4", name:"Fuerza 4 días", days:4, goals:["mantener","subir"], levels:["intermedio","avanzado"], desc:"Un básico pesado por día en 5×5 con accesorios. Para ganar fuerza.", text:`Lunes – Sentadilla
+ { id:"base", name:"Torso / Pierna / Empuje / Jalón 5 días", days:5, goals:["subir","definir"], levels:["intermedio","avanzado"], desc:"Tu rutina original: cinco días con buen volumen por músculo.", text: BASE_TEXT },
+ { id:"str4", name:"Fuerza 4 días", days:4, goals:["subir","mantener"], levels:["intermedio","avanzado"], desc:"Un básico pesado por día en 5×5 con accesorios. Para ganar fuerza.", text:`Lunes – Sentadilla
 • Sentadilla: 5×5
 • Prensa: 3×8
 • Curl femoral: 3×10
@@ -433,6 +461,57 @@ Reglas:
 • Cuando completes 5×5 con buena técnica, sube 2.5 kg (5 lb).
 • Si fallas el 5×5 tres sesiones seguidas, baja 10% y vuelve a subir.
 • Cada 6–8 semanas haz una semana de descarga.` },
+ { id:"mant3", name:"Mantenimiento 3 días", days:3, goals:["mantener"], levels:["principiante","intermedio","avanzado"], desc:"Conserva músculo y fuerza con un tercio menos de volumen: pesos altos, pocas series, sesiones de 45–55 min.", text:`Lunes – Full body A
+• Sentadilla: 3×5–8
+• Press banca: 3×5–8
+• Remo con barra: 3×6–10
+• Elevaciones laterales: 2×12–15
+• Plancha: 2×45 s
+Miércoles – Full body B
+• Peso muerto rumano: 3×6–10
+• Press militar con mancuernas: 3×6–10
+• Jalón al pecho: 3×8–10
+• Curl con barra: 2×8–12
+• Extensión de tríceps en polea: 2×10–12
+Viernes – Full body C
+• Prensa: 3×8–12
+• Press inclinado con mancuernas: 3×8–10
+• Remo sentado en polea: 3×8–12
+• Hip thrust: 2×8–12
+• Pantorrilla de pie: 2×10–15
+Reglas:
+• Mantener no es estancarse: conserva o sube el peso en los básicos; lo que baja es el número de series.
+• Intensidad: 1–2 repeticiones en reserva. El peso es lo que conserva el músculo.
+• Con 6–10 series por músculo a la semana basta para mantener.
+• Comer en mantenimiento: proteína 1.6–2.2 g/kg y calorías estables.
+• Cardio: 2–3 sesiones de 20–30 min para la salud.` },
+ { id:"mant4", name:"Mantenimiento Torso / Pierna 4 días", days:4, goals:["mantener"], levels:["intermedio","avanzado"], desc:"Torso y pierna dos veces por semana con 2–3 series por ejercicio. Mantiene lo ganado en menos tiempo.", text:`Lunes – Torso
+• Press banca: 3×5–8
+• Remo con barra: 3×6–10
+• Press militar con mancuernas: 2×8–10
+• Jalón al pecho: 2×8–10
+• Curl con mancuernas: 2×10–12
+Martes – Pierna
+• Sentadilla: 3×5–8
+• Peso muerto rumano: 2×8
+• Curl femoral: 2×10–12
+• Pantorrilla de pie: 2×10–15
+Jueves – Torso
+• Press inclinado con mancuernas: 3×8–10
+• Remo sentado en polea: 3×8–12
+• Elevaciones laterales: 2×12–15
+• Extensión de tríceps en polea: 2×10–12
+• Face pulls: 2×15
+Viernes – Pierna
+• Prensa: 3×8–12
+• Hip thrust: 3×8–12
+• Zancadas: 2×10 por pierna
+• Crunch en polea: 2×12–15
+Reglas:
+• Mantén o sube el peso en los básicos; el volumen es menor que en una rutina para ganar músculo.
+• Termina cada serie con 1–2 repeticiones en reserva.
+• Si quieres volver a ganar músculo, cambia a Torso / Pierna 4 días o a tu rutina de 5 días.
+• Cardio: 2–3 sesiones de 20–30 min.` },
  { id:"ppl6", name:"Push / Pull / Legs 6 días", days:6, goals:["subir"], levels:["avanzado","intermedio"], desc:"Empuje, jalón y pierna dos veces por semana. Mucho volumen para avanzados.", text:`Lunes – Empuje A
 • Press banca: 4×6–8
 • Press militar con mancuernas: 3×8–10
@@ -634,7 +713,7 @@ const S = { cfg: { routines: [BASE], activeId: "base", blockStart: null, deloadW
   ob: null, avDays: 7, catGoal: null, catOpen: null };
 const LS = "fitmap.v1";
 let col = null, draftAdopted = false;
-function lsSave(){ try { localStorage.setItem(LS, JSON.stringify({ cfg: S.cfg, sessions: S.sessions, draft: S.draft })); } catch(e){} }
+function lsSave(){ try { localStorage.setItem(LS, JSON.stringify({ cfg: S.cfg, sessions: S.sessions, draft: S.draft })); } catch(e){} queueBackup(); }
 function lsLoad(){ try { const v = JSON.parse(localStorage.getItem(LS) || "null"); if (v) { if (v.cfg) S.cfg = fixCfg(v.cfg); S.sessions = v.sessions || []; S.draft = v.draft || null; } } catch(e){} }
 function fixCfg(c){
   c = Object.assign({ unit: "kg", profile: null, routineStart: {}, reviewSeen: {} }, S.cfg, c);
@@ -654,12 +733,63 @@ const saveCfg = () => put("config", S.cfg);
 let draftTimer = null;
 function saveDraft(now){ clearTimeout(draftTimer); lsSave(); draftTimer = setTimeout(() => put("draft", S.draft ? S.draft : { active: false }), now ? 0 : 1200); }
 
+/* ---- automatic backup: a second copy in IndexedDB (live mirror + 7 daily snapshots) ---- */
+const IDB = (() => {
+  let p = null;
+  const open = () => p = p || new Promise((res, rej) => { const r = indexedDB.open("fittrack", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  const run = (mode, fn) => open().then(db => new Promise((res, rej) => { const t = db.transaction("kv", mode), q = fn(t.objectStore("kv")); t.oncomplete = () => res(q.result); t.onerror = () => rej(t.error); }));
+  return { get: k => run("readonly", st => st.get(k)), set: (k, v) => run("readwrite", st => st.put(v, k)) };
+})();
+const BK = { ok: false, snaps: [], persisted: false };
+let bkTimer = null;
+function queueBackup(){ clearTimeout(bkTimer); bkTimer = setTimeout(runBackup, 2500); }
+async function runBackup(){
+  if (!S.loaded || (!S.sessions.length && !S.cfg.profile)) return;
+  try {
+    const data = JSON.parse(JSON.stringify({ cfg: S.cfg, sessions: S.sessions }));
+    await IDB.set("live", { ts: Date.now(), data, draft: S.draft });
+    const today = isoDate(new Date()), snaps = (await IDB.get("snaps")) || [];
+    const i = snaps.findIndex(x => x.day === today), snap = { day: today, ts: Date.now(), n: data.sessions.length, data };
+    if (i >= 0) snaps[i] = snap; else snaps.unshift(snap);
+    snaps.sort((a,b) => b.ts - a.ts); snaps.length = Math.min(snaps.length, 7);
+    await IDB.set("snaps", snaps);
+    BK.ok = true; BK.snaps = snaps.map(({ day, ts, n }) => ({ day, ts, n }));
+  } catch(e) { BK.ok = false; }
+}
+async function initBackup(){
+  try { BK.persisted = await navigator.storage?.persisted?.() || false; if (!BK.persisted && navigator.storage?.persist) BK.persisted = await navigator.storage.persist(); } catch(e){}
+  try { const snaps = (await IDB.get("snaps")) || []; BK.ok = true; BK.snaps = snaps.map(({ day, ts, n }) => ({ day, ts, n })); } catch(e) { BK.ok = false; }
+}
+/* if this device lost its main copy but the backup copy survived, bring it back */
+async function recoverFromBackup(){
+  try { if (localStorage.getItem(LS)) return false; } catch(e){ return false; }
+  try {
+    const live = await IDB.get("live"); if (!live?.data?.cfg) return false;
+    S.cfg = fixCfg(live.data.cfg); S.sessions = live.data.sessions || []; S.draft = live.draft || null; lsSave();
+    setTimeout(() => toast("Recuperé tus datos del respaldo automático"), 800); return true;
+  } catch(e){ return false; }
+}
+function backupFileName(){ return `fittrack-respaldo-${isoDate(new Date())}.json`; }
+async function downloadBackup(){
+  const txt = JSON.stringify({ app: "Fit Track", exported: new Date().toISOString(), cfg: S.cfg, sessions: S.sessions });
+  const blob = new Blob([txt], { type: "application/json" });
+  S.cfg.lastExport = Date.now(); saveCfg();
+  try {
+    const f = new File([blob], backupFileName(), { type: "application/json" });
+    if (matchMedia("(pointer:coarse)").matches && navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f], title: "Respaldo Fit Track" }); return render(); }
+  } catch(e) { if (e?.name === "AbortError") return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = backupFileName(); document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast("Respaldo descargado"); render();
+}
+
 async function initStore(){
-  lsLoad(); route();
-  if (!window.claude?.use) { S.loaded = true; setStore("local"); return render(); }
+  lsLoad(); initBackup();
+  if (!window.claude?.use) await recoverFromBackup();
+  route();
+  if (!window.claude?.use) { S.loaded = true; setStore("local"); queueBackup(); return render(); }
   const [db, user] = await Promise.all([claude.use("db"), claude.use("user")]);
   const id = user ? await user.id() : null;
-  if (!db || !id) { S.loaded = true; setStore("local"); return render(); }
+  if (!db || !id) { S.loaded = true; setStore("local"); queueBackup(); return render(); }
   col = db.collection("data/users/" + id);
   setStore("sync");
   const slow = setTimeout(() => { setStore("slow"); if (!S.loaded) { S.loaded = true; render(); } }, 10000);
@@ -865,6 +995,7 @@ function avatarSVG(sex, view, fill, label){
       : `<path d="M86 50Q100 56 114 50" fill="none" stroke="var(--outline)" stroke-width="1" stroke-linecap="round" opacity=".6"/>`}</svg>`;
 }
 const LV = ["var(--m0)","var(--m1)","var(--m2)","var(--m3)","var(--m4)"];
+const TL = ["var(--t0)","var(--t1)","var(--t2)","var(--t3)","var(--t4)"];
 function miniBodies(name, sex){
   const i = info(name); if (!i) return "";
   const fill = g => i.p.includes(g) ? "var(--m3)" : i.s.includes(g) ? "var(--m1)" : "var(--m0)";
@@ -879,6 +1010,8 @@ function render(){
   if (ob && !S.ob) S.ob = newOb();
   document.body.classList.toggle("ob", !!S.ob);
   document.querySelectorAll("nav.tabs a").forEach(a => a.classList.toggle("on", a.dataset.tab === S.tab));
+  if (S.loaded && S.cfg.profile && !S.ob && !S.draft && !S.cfg.tourDone && S.tour == null) S.tour = 0;
+  renderTour();
   if (S.ob) { v.innerHTML = viewOnboarding(); return; }
   v.innerHTML = S.tab === "progreso" ? viewProgress() : S.tab === "rutina" ? viewRoutine() : S.tab === "perfil" ? viewProfile() : (S.draft ? viewSession() : viewToday());
 }
@@ -1022,7 +1155,9 @@ function viewToday(){
   const chips = r.days.map((x,i) => `<button type="button" data-act="day" data-i="${i}" class="${i===di?"sel":""} ${x.rest?"rest":""} ${i===todayI?"today":""}" aria-pressed="${i===di}">${weekdayMode ? DAYSHORT[x.wd] : i+1}<small>${esc(x.rest ? "desc." : x.title.split(/[ (]/)[0])}</small></button>`).join("");
   const sex = profSex();
   return `${header(`${esc(DAYLABEL[now.getDay()])} ${now.getDate()} ${MONTHS[now.getMonth()]} · ${esc(r.name)}`, esc(d.rest ? "Descanso" : d.title))}
+  ${S.cfg.installHide ? "" : installBanner(true)}
   ${summaryCard()}
+  ${S.store !== "cloud" && workouts().length >= 3 && Date.now() - (S.cfg.lastExport || 0) > 14*864e5 ? `<div class="note row between" style="flex-wrap:nowrap"><span>${S.cfg.lastExport ? "Hace más de 2 semanas que no guardas un respaldo fuera del teléfono." : "Guarda un respaldo fuera del teléfono por si lo cambias o lo pierdes."}</span><button class="btn-sm" data-act="bk-download">Descargar</button></div>` : ""}
   <div class="days" role="group" aria-label="Elegir día">${chips}</div>
   ${d.rest ? `<div class="panel"><h3>Día de descanso</h3><p class="muted">Buen día para 20–30 min de cardio moderado. Proteína ${S.cfg.profile?.weight ? Math.round(S.cfg.profile.weight*1.6) + "–" + Math.round(S.cfg.profile.weight*2.2) + " g" : "1.6–2.2 g/kg"} y 7–9 h de sueño.</p></div>`
   : `<div class="panel">
@@ -1048,7 +1183,7 @@ function viewToday(){
         ${b.deload ? `<p class="small muted">Mismo peso, la mitad de series. Al terminar la semana pulsa “Nuevo bloque”. <button class="btn-ghost btn-sm" data-act="deload-off">Quitar descarga</button></p>` : ""}` : ""}
     </div>
     <a href="#progreso" class="panel" style="text-decoration:none;color:inherit;flex-direction:row;align-items:center;gap:14px">
-      <div style="width:64px;flex:none">${avatarSVG(sex, "front", g => LV[level(g, groupSets(7)[g])], "Resumen muscular")}</div>
+      <div style="width:64px;flex:none">${avatarSVG(sex, "front", g => TL[level(g, groupSets(7)[g])], "Resumen muscular")}</div>
       <div class="stack-s"><span class="eyebrow">Músculos esta semana</span><span>${weakText()}</span><span class="small red">Ver mapa muscular en Progreso →</span></div></a>
   </section>`;
 }
@@ -1069,6 +1204,8 @@ function startSession(){
   if (!S.cfg.blockStart) S.cfg.blockStart = S.draft.date;
   if (!S.cfg.routineStart[r.id]) S.cfg.routineStart[r.id] = S.draft.date;
   saveCfg(); saveDraft(true); wake(); render(); scrollTo(0,0);
+  if (notifCapable() && Notification.permission === "default" && !S.cfg.notifAsked && !(isIOS() && !isStandalone())) { S.cfg.notifAsked = true; saveCfg(); notifEnable(); }
+  else notifUpdate();
 }
 function viewSession(){
   const s = S.draft;
@@ -1125,7 +1262,7 @@ function finishSession(){
   const s = { id: D.id, ts: D.ts, date: D.date, routineId: D.routineId, dayIndex: D.dayIndex, label: D.label, title: D.title, deload: D.deload, duration: mins*60000, finishedAt: Date.now(), exercises, prs };
   S.sessions.unshift(s); S.sessions.sort((a,b) => b.ts - a.ts);
   S.draft = null; S.confirm = null; S.pickDay = null; S.summary = s;
-  put(s.id, s); saveDraft(true); stopTimer(); try { wl?.release(); } catch(e){}
+  put(s.id, s); saveDraft(true); stopTimer(); try { wl?.release(); } catch(e){} notifClose();
   render(); scrollTo(0,0);
 }
 
@@ -1201,20 +1338,20 @@ function viewProgress(){
 /* ---------- muscles ---------- */
 function muscleSection(){
   const sex = "m", m = groupSets(S.avDays);
-  const fill = g => LV[level(g, m[g])];
+  const fill = g => TL[level(g, m[g])];
   const sorted = [...GROUPS].sort((a,b) => m[a]/target(a) - m[b]/target(b));
   return `<section class="stack" id="mapa"><div class="stack-s"><h2>Mapa muscular</h2><span class="eyebrow">${S.avDays === 7 ? "Últimos 7 días" : "Promedio semanal · últimas 4 semanas"}</span></div>
   ${seg("avdays", [[7,"Últimos 7 días"],[28,"Promedio 4 semanas"]], S.avDays)}
   <div class="panel">
     <div class="bodies"><figure>${avatarSVG(sex, "front", fill, "Vista frontal")}<figcaption>Frente</figcaption></figure><figure>${avatarSVG(sex, "back", fill, "Vista posterior")}<figcaption>Espalda</figcaption></figure></div>
-    <div class="legend"><span><i style="background:var(--m0)"></i>Sin trabajo</span><span><i style="background:var(--m1)"></i>Poco</span><span><i style="background:var(--m2)"></i>Casi</span><span><i style="background:var(--m3)"></i>En rango</span><span><i style="background:var(--m4)"></i>Mucho</span></div>
+    <div class="legend"><span><i style="background:var(--t0)"></i>Sin trabajo</span><span><i style="background:var(--t1)"></i>Poco</span><span><i style="background:var(--t2)"></i>Casi</span><span><i style="background:var(--t3)"></i>En rango</span><span><i style="background:var(--t4)"></i>Mucho</span></div>
   </div>
   <details class="how"><summary>Series por músculo</summary><div class="stack-s" style="padding-bottom:12px"><span class="eyebrow">Series efectivas por semana · la marca es el mínimo recomendado</span>
     <div class="stack-s">${sorted.map(g => { const v = m[g], t = target(g), pct = Math.min(100, v/(t*2)*100);
-      return `<div class="mrow"><span>${GL[g]}</span><div class="mbar"><i style="width:${pct}%;background:${LV[Math.max(1, level(g,v))]}"></i><b style="left:50%"></b></div><span class="num small" style="text-align:right">${fmt(Math.round(v*10)/10)}/${t}</span></div>`; }).join("")}</div>
+      return `<div class="mrow"><span>${GL[g]}</span><div class="mbar"><i style="width:${pct}%;background:${TL[level(g,v)]};min-width:4px"></i><b style="left:50%"></b></div><span class="num small" style="text-align:right">${fmt(Math.round(v*10)/10)}/${t}</span></div>`; }).join("")}</div>
     <p class="small muted">Cuenta 1 serie para el músculo principal y ½ para los secundarios. Rango útil: 10–20 series por semana en grupos grandes y 6–12 en pequeños.</p>
   </div></details>
-  ${workouts().length ? `<div class="note">${weakText()} ${sorted.filter(g => m[g] < target(g)).length ? "Prioriza esos grupos: añade 1–2 series a sus ejercicios o un ejercicio extra en la semana." : ""}</div>` : `<div class="note">Cuando registres entrenamientos, el avatar se irá llenando de rojo según el trabajo de cada músculo.</div>`}</section>`;
+  ${workouts().length ? `<div class="note">${weakText()} ${sorted.filter(g => m[g] < target(g)).length ? "Prioriza esos grupos: añade 1–2 series a sus ejercicios o un ejercicio extra en la semana." : ""}</div>` : `<div class="note">Cuando registres entrenamientos, el avatar pasará de rojo (falta trabajo) a amarillo y verde (en rango) según las series de cada músculo.</div>`}</section>`;
 }
 
 /* ---------- routines ---------- */
@@ -1277,10 +1414,20 @@ function viewProfile(){
   </section>` : `<section class="panel"><h2>Completa tu perfil</h2><p class="muted">Con tu peso, estatura y meta calculo calorías, proteína y la rutina ideal.</p><button class="btn-primary" data-act="ob-edit">Configurar perfil</button></section>`}
   <section class="panel"><h2>Preferencias</h2>
     <div class="field"><label>Unidades de peso</label>${seg("unit", [["kg","Kilos (kg)"],["lb","Libras (lb)"]], U())}</div>
+    <button data-act="tour-start">Ver tutorial de uso</button>
+  </section>
+  ${installPanel()}
+  <section class="panel"><h2>Notificaciones</h2>
+    ${notifPanel()}
   </section>
   <section class="panel"><h2>Copia de seguridad</h2>
-    <p class="small muted">${S.store === "cloud" ? "Tus datos se guardan en tu cuenta." : "Tus datos se guardan en este dispositivo: haz una copia de vez en cuando."} Copia todo como texto y guárdalo en notas o en tu correo; para restaurarlo pégalo abajo.</p>
-    <div class="row"><button data-act="copy" data-what="all">Copiar todos mis datos</button><button data-act="copy" data-what="routine">Copiar rutina activa</button></div>
+    ${BK.ok ? `<div class="note"><b>Respaldo automático activo.</b> Cada cambio se copia a un segundo almacén del teléfono y se guarda una copia por día (últimos 7 días)${BK.persisted ? ". El navegador marcó tus datos como persistentes: no los borrará para liberar espacio." : "."}</div>
+      ${BK.snaps.length ? `<ul class="snaps" style="list-style:none;margin:0;padding:0">${BK.snaps.map(x => { const d = parseISO(x.day); return `<li><span><b>${d.getDate()} ${MONTHS[d.getMonth()]}</b> <span class="muted">· ${x.n} sesiones · ${new Date(x.ts).toLocaleTimeString("es",{hour:"2-digit",minute:"2-digit"})}</span></span><button class="btn-sm" data-act="snap-restore" data-day="${x.day}">Restaurar</button></li>`; }).join("")}</ul>` : ""}`
+      : `<p class="small muted">${S.store === "cloud" ? "Tus datos se guardan en tu cuenta." : "Tus datos se guardan en este dispositivo."}</p>`}
+    <p class="small muted">El respaldo automático vive en este teléfono. Para no perder nada si cambias o pierdes el teléfono, descarga el archivo y guárdalo en Drive, iCloud o tu correo.</p>
+    <button class="btn-primary" data-act="bk-download">Descargar archivo de respaldo</button>
+    <div class="field"><label for="restore-file">Restaurar desde un archivo</label><input type="file" id="restore-file" accept="application/json,.json"></div>
+    <div class="row"><button data-act="copy" data-what="all">Copiar datos como texto</button><button data-act="copy" data-what="routine">Copiar rutina activa</button></div>
     <textarea id="export" readonly hidden></textarea>
     <div class="field"><label for="restore">Restaurar desde una copia</label><textarea id="restore" style="min-height:90px" placeholder='Pega aquí el texto {"cfg":…,"sessions":…}'></textarea></div>
     ${S.confirm === "restore" ? `<div class="note amber">Esto reemplaza tus rutinas y añade las sesiones de la copia. <button class="btn-sm btn-primary" data-act="restore-yes">Restaurar</button> <button class="btn-sm" data-act="cancel-confirm">Cancelar</button></div>` : `<button data-act="restore">Restaurar</button>`}
@@ -1331,8 +1478,10 @@ function applyAlt(newName){
 
 /* ================= rest timer & misc ================= */
 let T = { end: 0, total: 0, iv: null }, actx = null;
-function beep(){ try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); [0,.25,.5].forEach(o => { const os = actx.createOscillator(), g = actx.createGain(); os.frequency.value = 880; g.gain.value = .15; os.connect(g).connect(actx.destination); os.start(actx.currentTime+o); os.stop(actx.currentTime+o+.15); }); } catch(e){} try { navigator.vibrate?.([200,100,200]); } catch(e){} }
-function startTimer(sec){ T.total = sec; T.end = Date.now() + sec*1000; T.beeped = false; clearInterval(T.iv); T.iv = setInterval(tick, 250); try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} tick(); }
+/* +4 dB over the old 0.15 gain: 0.15 × 10^(4/20) ≈ 0.24. Longer pulses feel stronger (the Web API has no intensity control). */
+const BEEP_GAIN = 0.15 * Math.pow(10, 4/20), VIBE = [450,120,450,120,700];
+function beep(){ try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); [0,.25,.5].forEach(o => { const os = actx.createOscillator(), g = actx.createGain(); os.frequency.value = 880; g.gain.value = BEEP_GAIN; os.connect(g).connect(actx.destination); os.start(actx.currentTime+o); os.stop(actx.currentTime+o+.15); }); } catch(e){} try { navigator.vibrate?.(VIBE); } catch(e){} }
+function startTimer(sec){ T.total = sec; T.end = Date.now() + sec*1000; T.beeped = false; clearInterval(T.iv); T.iv = setInterval(tick, 250); try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} tick();  notifUpdate(); }
 function tick(){
   const el = $("#timer"); if (!T.end) { el.hidden = true; return; }
   const left = Math.max(0, Math.round((T.end - Date.now())/1000));
@@ -1340,7 +1489,7 @@ function tick(){
   el.innerHTML = `<div class="bar" style="width:${(1 - left/T.total)*100}%"></div><div class="in"><span class="clock">${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}</span>
     <span class="small" style="flex:1;font-weight:600">${left ? "Descanso" : "¡Siguiente serie!"}</span>
     <button class="btn-sm" data-act="t-add" data-v="-15">−15</button><button class="btn-sm" data-act="t-add" data-v="30">+30</button><button class="btn-sm" data-act="t-stop" aria-label="Cerrar temporizador">✕</button></div>`;
-  if (left === 0 && !T.beeped) { T.beeped = true; beep(); setTimeout(() => { if (T.end && Date.now() > T.end + 9000) stopTimer(); }, 10000); }
+  if (left === 0 && !T.beeped) { T.beeped = true; beep(); notifUpdate(document.hidden); setTimeout(() => { if (T.end && Date.now() > T.end + 9000) stopTimer(); }, 10000); }
 }
 function stopTimer(){ clearInterval(T.iv); T = { end: 0, total: 0, iv: null }; $("#timer").hidden = true; }
 setInterval(() => { const el = $("#elapsed"); if (el && S.draft) el.textContent = clock(Date.now() - S.draft.ts); }, 1000);
@@ -1348,6 +1497,88 @@ let wl = null;
 async function wake(){ try { wl = await navigator.wakeLock?.request("screen"); } catch(e){} }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && S.draft) wake(); });
 function toast(msg){ const t = document.createElement("div"); t.className = "toast"; t.setAttribute("role","status"); t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2800); }
+
+/* ================= install, notifications, tutorial ================= */
+const PWA_URL = "https://steven7717.github.io/fit-track/";
+const isPWAHost = () => !!document.querySelector('link[rel="manifest"]');
+const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+let installEvt = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; });
+window.addEventListener("appinstalled", () => { installEvt = null; toast("Fit Track instalada"); if (S.loaded) render(); });
+const DB_ICON = `<svg viewBox="0 0 120 120" width="30" height="30" aria-hidden="true" fill="var(--red)"><rect x="12" y="42" width="12" height="36" rx="4"/><rect x="27" y="30" width="15" height="60" rx="5"/><rect x="42" y="55" width="36" height="10" rx="3"/><rect x="78" y="30" width="15" height="60" rx="5"/><rect x="96" y="42" width="12" height="36" rx="4"/></svg>`;
+function installBanner(dismissable){
+  if (isPWAHost() && isStandalone()) return "";
+  const web = !isPWAHost();
+  const [t, sub] = web ? ["Descarga la app", "Instálala en tu teléfono: pantalla completa y sin internet"] : ["Instalar Fit Track", isIOS() ? "Agrégala a tu pantalla de inicio" : "Ícono en tu pantalla, pantalla completa y sin internet"];
+  const inner = `<span class="ic">${DB_ICON}</span><span class="tx"><b>${t}</b><span>${sub}</span></span><span class="go">${web ? "Abrir ↗" : "Instalar"}</span>`;
+  const el = web ? `<a class="install" href="${PWA_URL}" target="_blank" rel="noopener">${inner}</a>` : `<button class="install" data-act="install">${inner}</button>`;
+  return `<div class="install-wrap">${el}${dismissable ? `<button class="x" data-act="install-hide" aria-label="Ocultar aviso de instalación">✕</button>` : ""}</div>`;
+}
+function installPanel(){
+  if (isPWAHost() && isStandalone()) return "";
+  return `<section class="stack-s">${installBanner(false)}${!isPWAHost() ? `<p class="small muted">Tus datos de aquí no pasan solos a la app instalada: usa “Descargar archivo de respaldo” abajo y luego “Restaurar desde un archivo” en la app.</p>` : ""}</section>`;
+}
+async function doInstall(){
+  if (installEvt) { installEvt.prompt(); try { await installEvt.userChoice; } catch(e){} installEvt = null; return; }
+  openSheet(`<div class="row between" style="flex-wrap:nowrap"><h2>Instalar Fit Track</h2><button class="btn-sm" data-act="close">Cerrar</button></div>
+    ${isIOS() ? `<ol class="stack-s" style="padding-left:20px;margin:0"><li>Abre esta página en <b>Safari</b>.</li><li>Toca el botón <b>Compartir</b> (cuadro con flecha hacia arriba).</li><li>Elige <b>Agregar a pantalla de inicio</b> y luego <b>Agregar</b>.</li></ol>`
+      : `<ol class="stack-s" style="padding-left:20px;margin:0"><li>Abre el menú del navegador <b>⋮</b>.</li><li>Elige <b>Instalar app</b> o <b>Agregar a pantalla de inicio</b>.</li><li>Confirma con <b>Instalar</b>.</li></ol>`}
+    <p class="small muted">Se abre a pantalla completa con el ícono de la mancuerna y funciona sin internet.</p>`);
+}
+
+const notifCapable = () => isPWAHost() && "Notification" in window && "serviceWorker" in navigator;
+const notifOn = () => notifCapable() && Notification.permission === "granted" && S.cfg.notif !== false;
+function notifPanel(){
+  if (!isPWAHost()) return `<p class="small muted">El contador en la barra de notificaciones funciona en la app instalada.</p>`;
+  if (!notifCapable()) return `<p class="small muted">${isIOS() && !isStandalone() ? "En iPhone, primero instala la app en tu pantalla de inicio para activar las notificaciones." : "Este navegador no permite notificaciones."}</p>`;
+  if (Notification.permission === "denied") return `<p class="small muted">Las notificaciones están bloqueadas. Actívalas en los ajustes del navegador o del teléfono para ver el contador.</p>`;
+  const on = notifOn();
+  return `<p class="small muted">Durante el entrenamiento verás en la barra de notificaciones el tiempo, las series hechas y el descanso, con un aviso al terminar cada descanso.</p>
+    <button class="${on ? "" : "btn-primary"}" data-act="notif-toggle">${on ? "Desactivar contador" : "Activar contador en notificaciones"}</button>`;
+}
+async function notifEnable(){
+  try { const r = await Notification.requestPermission(); if (r === "granted") { S.cfg.notif = true; saveCfg(); notifUpdate(); toast("Contador en notificaciones activado"); } } catch(e){}
+  if (S.tab === "perfil") render();
+}
+const hhmm = ts => new Date(ts).toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" });
+let notifLast = 0;
+async function notifUpdate(alert){
+  if (!notifOn() || !S.draft) return;
+  notifLast = Date.now();
+  const D = S.draft, done = D.exercises.reduce((a,e) => a + e.sets.filter(t => t.done).length, 0), total = D.exercises.reduce((a,e) => a + e.sets.length, 0);
+  const left = T.end ? Math.max(0, Math.round((T.end - Date.now())/1000)) : 0, mins = Math.floor((Date.now() - D.ts)/60000);
+  const opt = { tag: "fittrack-session", icon: "icons/icon-192.png", badge: "icons/badge-96.png", data: { url: "./#hoy" }, timestamp: D.ts,
+    body: `${done}/${total} series${left ? ` · descanso ${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}` : ""} · desde las ${hhmm(D.ts)}`,
+    silent: !alert, renotify: !!alert, requireInteraction: true, ...(alert ? { vibrate: VIBE } : {}) };
+  try { const reg = await navigator.serviceWorker.ready; await reg.showNotification(alert ? "¡Descanso terminado! Siguiente serie" : `${D.title} · ${mins} min`, opt); } catch(e){}
+}
+function notifClose(){ if (!notifCapable()) return; navigator.serviceWorker.ready.then(r => r.getNotifications({ tag: "fittrack-session" })).then(ns => ns.forEach(n => n.close())).catch(() => {}); }
+setInterval(() => { if (S.draft && Date.now() - notifLast > 20000) notifUpdate(); }, 5000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") notifUpdate(); });
+
+const TOUR = [
+  { tab: "hoy", h: "Hoy: tu entrenamiento", li: ["Arriba eliges el día; por defecto es el de hoy.", "Toca <b>i</b> junto a un ejercicio para ver músculos y técnica.", "Pulsa <b>Empezar entrenamiento</b> para registrar tus series."] },
+  { tab: "hoy", h: "Durante la sesión", li: ["Escribe peso y repeticiones y toca <b>✓</b> al terminar cada serie.", "Al marcarla arranca el descanso, con pitido y vibración al terminar.", "<b>⇄ Cambiar ejercicio</b> si la máquina está ocupada; puedes dejar el cambio como predeterminado.", "Cuando llegas al tope de repeticiones te sugiero subir el peso ↑."] },
+  { tab: "progreso", h: "Progreso", li: ["Mapa muscular en semáforo: <b style=\"color:var(--t0)\">rojo</b> falta trabajo, <b style=\"color:var(--t2)\">amarillo</b> casi, <b style=\"color:var(--t3)\">verde</b> en rango.", "Gráficas de peso por ejercicio, récords y tiempo entrenado."] },
+  { tab: "rutina", h: "Rutinas", li: ["Rutinas sugeridas según tu objetivo.", "Importa una rutina nueva pegando el texto.", "Cada 4–6 semanas te propongo microajustes y cada 6–12 un cambio de rutina."] },
+  { tab: "perfil", h: "Perfil", li: ["Unidades kg / lb, calorías y proteína.", "Respaldo automático y archivo de respaldo.", "Instalar la app y activar el contador en notificaciones.", "Puedes volver a ver este tutorial desde aquí."] },
+];
+function renderTour(){
+  const el = $("#tour"), i = S.tour;
+  document.body.classList.toggle("touring", i != null);
+  document.querySelectorAll("nav.tabs a").forEach(a => a.classList.toggle("tour-hi", i != null && a.dataset.tab === TOUR[i].tab));
+  if (i == null) { el.hidden = true; el.innerHTML = ""; return; }
+  const s = TOUR[i], last = i === TOUR.length - 1;
+  el.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-label="Tutorial">
+    <div class="row between"><span class="eyebrow">Cómo usar Fit Track · ${i+1} de ${TOUR.length}</span><button class="btn-sm btn-ghost" data-act="tour-end">Saltar</button></div>
+    <h2>${s.h}</h2><ul>${s.li.map(x => `<li>${x}</li>`).join("")}</ul>
+    <div class="row between" style="flex-wrap:nowrap"><div class="dots">${TOUR.map((_,k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div>
+      <div class="row" style="flex-wrap:nowrap">${i ? `<button class="btn-sm" data-act="tour-prev">Atrás</button>` : ""}<button class="btn-primary" data-act="tour-next">${last ? "¡A entrenar!" : "Siguiente"}</button></div></div></div>`;
+  el.hidden = false;
+}
+function tourGo(i){ S.tour = i; const t = TOUR[i].tab; if (S.tab !== t) location.hash = t; else renderTour(); }
+function tourEnd(){ S.tour = null; S.cfg.tourDone = true; saveCfg(); renderTour(); if (S.tab !== "hoy") location.hash = "hoy"; }
 
 /* ================= events ================= */
 document.addEventListener("click", async ev => {
@@ -1407,7 +1638,7 @@ document.addEventListener("click", async ev => {
     case "discard": S.confirm = "discard"; render(); scrollTo(0, document.body.scrollHeight); break;
     case "cancel-confirm": S.confirm = null; render(); break;
     case "finish-yes": finishSession(); break;
-    case "discard-yes": S.draft = null; S.confirm = null; saveDraft(true); stopTimer(); render(); scrollTo(0,0); break;
+    case "discard-yes": S.draft = null; S.confirm = null; saveDraft(true); stopTimer(); notifClose(); render(); scrollTo(0,0); break;
     case "t-add": T.end += +a.dataset.v * 1000; T.total = Math.max(T.total + +a.dataset.v, 1); T.beeped = false; tick(); break;
     case "t-stop": stopTimer(); break;
     /* progress */
@@ -1437,11 +1668,28 @@ document.addEventListener("click", async ev => {
       try { const j = JSON.parse($("#restore").value); if (!j.cfg || !Array.isArray(j.sessions)) throw 0; S.restoreData = j; S.confirm = "restore"; render(); }
       catch(e) { toast("El texto no es una copia válida de la app"); }
       break; }
+    case "bk-download": downloadBackup(); break;
+    case "snap-restore": {
+      try { const snap = ((await IDB.get("snaps")) || []).find(x => x.day === a.dataset.day); if (!snap) throw 0; S.restoreData = snap.data; S.confirm = "restore"; render(); $("#restore")?.scrollIntoView({ block: "center" }); }
+      catch(e) { toast("No encontré esa copia"); }
+      break; }
+    case "install": doInstall(); break;
+    case "install-hide": S.cfg.installHide = true; saveCfg(); render(); toast("Puedes instalarla desde Perfil"); break;
+    case "notif-toggle": if (notifOn()) { S.cfg.notif = false; saveCfg(); notifClose(); render(); } else notifEnable(); break;
+    case "tour-start": tourGo(0); break;
+    case "tour-next": if (S.tour >= TOUR.length - 1) tourEnd(); else tourGo(S.tour + 1); break;
+    case "tour-prev": tourGo(Math.max(0, S.tour - 1)); break;
+    case "tour-end": tourEnd(); break;
     case "restore-yes": {
       const j = S.restoreData; S.cfg = fixCfg(j.cfg); const ids = new Set(S.sessions.map(s => s.id));
       for (const s of j.sessions) if (!ids.has(s.id)) { S.sessions.push(s); put(s.id, s); }
       S.sessions.sort((a,b) => b.ts - a.ts); S.confirm = null; S.restoreData = null; saveCfg(); render(); toast("Copia restaurada"); break; }
   }
+});
+document.addEventListener("change", async ev => {
+  if (ev.target.id !== "restore-file" || !ev.target.files?.[0]) return;
+  try { const j = JSON.parse(await ev.target.files[0].text()); if (!j.cfg || !Array.isArray(j.sessions)) throw 0; S.restoreData = j; S.confirm = "restore"; render(); toast(`Archivo con ${j.sessions.length} sesiones listo para restaurar`); }
+  catch(e) { toast("Ese archivo no es un respaldo de Fit Track"); }
 });
 document.addEventListener("input", ev => {
   const el = ev.target;
@@ -1475,11 +1723,11 @@ window.addEventListener("hashchange", () => { route(); scrollTo(0,0); });
   let last = -1; try { last = +localStorage.getItem("fitmap.phrase"); } catch(e){}
   let i = Math.floor(Math.random()*PHRASES.length); if (i === last) i = (i+1) % PHRASES.length;
   try { localStorage.setItem("fitmap.phrase", i); } catch(e){}
-  $("#phrase").innerHTML = esc(PHRASES[i]) + "<small>Toca para empezar</small>";
+  $("#phrase").innerHTML = esc(PHRASES[i]) + "<small>Toca para continuar</small>";
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const hide = () => { sp.classList.add("out"); setTimeout(() => sp.remove(), 500); };
   sp.addEventListener("click", hide);
-  setTimeout(hide, reduce ? 1400 : 3200);
+  const ms = reduce ? 4500 : 5600; sp.style.setProperty("--sp-ms", ms + "ms"); setTimeout(hide, ms);
 })();
 initStore();
 if (document.querySelector('link[rel="manifest"]') && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
