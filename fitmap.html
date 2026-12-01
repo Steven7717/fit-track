@@ -1496,9 +1496,10 @@ function tick(){
   el.innerHTML = `<div class="bar" style="width:${(1 - left/T.total)*100}%"></div><div class="in"><span class="clock">${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}</span>
     <span class="small" style="flex:1;font-weight:600">${left ? "Descanso" : "¡Siguiente serie!"}</span>
     <button class="btn-sm" data-act="t-add" data-v="-15">−15</button><button class="btn-sm" data-act="t-add" data-v="30">+30</button><button class="btn-sm" data-act="t-stop" aria-label="Cerrar temporizador">✕</button></div>`;
+  if (left > 0 && Date.now() - notifLast >= 1000) notifUpdate();
   if (left === 0 && !T.beeped) { T.beeped = true; beep(); notifUpdate(document.hidden); setTimeout(() => { if (T.end && Date.now() > T.end + 9000) stopTimer(); }, 10000); }
 }
-function stopTimer(){ clearInterval(T.iv); T = { end: 0, total: 0, iv: null }; $("#timer").hidden = true; }
+function stopTimer(){ clearInterval(T.iv); T = { end: 0, total: 0, iv: null }; $("#timer").hidden = true; notifUpdate(); }
 setInterval(() => { const el = $("#elapsed"); if (el && S.draft) el.textContent = clock(Date.now() - S.draft.ts); }, 1000);
 let wl = null;
 async function wake(){ try { wl = await navigator.wakeLock?.request("screen"); } catch(e){} }
@@ -1548,6 +1549,7 @@ async function notifEnable(){
   try { const r = await Notification.requestPermission(); if (r === "granted") { S.cfg.notif = true; saveCfg(); notifUpdate(); toast("Contador en notificaciones activado"); } } catch(e){}
   if (S.tab === "perfil") render();
 }
+const hhmmss = ts => new Date(ts).toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 const hhmm = ts => new Date(ts).toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" });
 let notifLast = 0;
 async function notifUpdate(alert){
@@ -1556,9 +1558,9 @@ async function notifUpdate(alert){
   const D = S.draft, done = D.exercises.reduce((a,e) => a + e.sets.filter(t => t.done).length, 0), total = D.exercises.reduce((a,e) => a + e.sets.length, 0);
   const left = T.end ? Math.max(0, Math.round((T.end - Date.now())/1000)) : 0, mins = Math.floor((Date.now() - D.ts)/60000);
   const opt = { tag: "fittrack-session", icon: "icons/icon-192.png", badge: "icons/badge-96.png", data: { url: "./#hoy" }, timestamp: D.ts,
-    body: `${done}/${total} series${left ? ` · descanso ${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}` : ""} · desde las ${hhmm(D.ts)}`,
+    body: left ? `Siguiente serie a las ${hhmmss(T.end)} · ${done}/${total} series · ${mins} min` : `${done}/${total} series · desde las ${hhmm(D.ts)}`,
     silent: !alert, renotify: !!alert, requireInteraction: true, ...(alert ? { vibrate: VIBE } : {}) };
-  try { const reg = await navigator.serviceWorker.ready; await reg.showNotification(alert ? "¡Descanso terminado! Siguiente serie" : `${D.title} · ${mins} min`, opt); } catch(e){}
+  try { const reg = await navigator.serviceWorker.ready; await reg.showNotification(alert ? "¡Descanso terminado! Siguiente serie" : left ? `Descanso: quedan ${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}` : `${D.title} · ${mins} min`, opt); } catch(e){}
 }
 function notifClose(){ if (!notifCapable()) return; navigator.serviceWorker.ready.then(r => r.getNotifications({ tag: "fittrack-session" })).then(ns => ns.forEach(n => n.close())).catch(() => {}); }
 setInterval(() => { if (S.draft && Date.now() - notifLast > 20000) notifUpdate(); }, 5000);
@@ -1646,7 +1648,7 @@ document.addEventListener("click", async ev => {
     case "cancel-confirm": S.confirm = null; render(); break;
     case "finish-yes": finishSession(); break;
     case "discard-yes": S.draft = null; S.confirm = null; saveDraft(true); stopTimer(); notifClose(); render(); scrollTo(0,0); break;
-    case "t-add": T.end += +a.dataset.v * 1000; T.total = Math.max(T.total + +a.dataset.v, 1); T.beeped = false; tick(); break;
+    case "t-add": T.end += +a.dataset.v * 1000; T.total = Math.max(T.total + +a.dataset.v, 1); T.beeped = false; notifLast = 0; tick(); break;
     case "t-stop": stopTimer(); break;
     /* progress */
     case "ex-open": S.exSel = a.dataset.k; render(); scrollTo(0,0); break;
