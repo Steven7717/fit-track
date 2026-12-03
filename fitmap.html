@@ -1133,7 +1133,7 @@ function catCard(c, best){
   return `<div class="cat ${best ? "best" : ""}"><div class="row between"><b>${esc(c.name)}</b>${best ? `<span class="chip red">Recomendada</span>` : `<span class="chip">${c.days} días</span>`}</div>
     <p class="small muted">${esc(c.desc)}</p>
     <div class="row">${c.goals.map(g => `<span class="chip">${esc(GOALS[g])}</span>`).join("")}</div>
-    ${S.catOpen === c.id ? `<div class="small">${fromCatalog(c).days.filter(d => !d.rest).map(d => `<div style="margin-top:6px"><b>${esc(d.label)} · ${esc(d.title)}</b><div class="muted">${d.exercises.map(e => esc(e.name + " " + scheme(e))).join(" · ")}</div></div>`).join("")}</div>` : ""}
+    ${S.catOpen === c.id ? `<div class="small">${fromCatalog(c).days.filter(d => !d.rest).map(d => `<div style="margin-top:6px"><b>${esc(d.label)} · ${esc(d.title)}</b><div class="muted">${d.exercises.map(e => esc(e.name + " " + scheme(e) + (e.drop ? " ↘ dropset" : ""))).join(" · ")}</div></div>`).join("")}</div>` : ""}
     <div class="row"><button class="btn-sm ${active ? "" : "btn-primary"}" data-act="cat-use" data-id="${c.id}" ${active ? "disabled" : ""}>${active ? "En uso" : "Usar esta rutina"}</button><button class="btn-sm btn-ghost" data-act="cat-open" data-id="${c.id}">${S.catOpen === c.id ? "Ocultar" : "Ver ejercicios"}</button></div></div>`;
 }
 function activateCatalog(id){
@@ -1423,7 +1423,7 @@ function viewRoutine(){
     <div class="field"><label for="imp-name">Nombre</label><input id="imp-name" placeholder="Mi nueva rutina"></div>
     <div class="field"><label for="imp-text">Texto de la rutina</label><textarea id="imp-text" placeholder="Lunes – Pecho&#10;• Press banca: 4×8&#10;• Aperturas: 3×12&#10;Martes – Espalda&#10;• Dominadas: 4×6–10"></textarea></div>
     <div class="row"><button data-act="imp-preview">Vista previa</button><button class="btn-primary" data-act="imp-ai" data-ai ${SAMPLE ? "" : "hidden"}>✦ Convertir con Claude</button><button data-act="ai-prompt">Copiar prompt para IA</button></div>
-    <p class="small muted">¿Tu rutina está en otro formato, en una foto o en un PDF? ${SAMPLE ? "Pulsa <b>Convertir con Claude</b>, o " : ""}copia el prompt, pégalo junto con tu rutina en ChatGPT, Claude o Gemini, y pega aquí su respuesta.</p>
+    <p class="small muted">¿Tu rutina está escrita a tu manera? <span data-ai ${SAMPLE ? "" : "hidden"}>Pégala y pulsa <b>Convertir con Claude</b>. </span>Si está en una foto o un PDF, copia el prompt, pégalo en ChatGPT, Claude o Gemini junto con la imagen o el archivo, y pega aquí su respuesta.</p>
     <div id="imp-out">${previewHtml()}</div>
   </section>`;
 }
@@ -1432,7 +1432,7 @@ function previewHtml(){
   if (p.error) return `<div class="note amber">${esc(p.error)}</div>`;
   const r = p.routine, n = r.days.reduce((a,d) => a + d.exercises.length, 0);
   return `<div class="stack"><div class="note">Encontré <b>${r.days.filter(d => !d.rest).length} días</b> y <b>${n} ejercicios</b>${r.rules.length ? ` y ${r.rules.length} notas` : ""}.</div>
-    ${r.days.filter(d => !d.rest).map(d => `<div><b>${esc(d.label)} · ${esc(d.title)}</b><div class="small muted">${d.exercises.map(e => esc(e.name + " " + scheme(e))).join(" · ")}</div></div>`).join("")}
+    ${r.days.filter(d => !d.rest).map(d => `<div><b>${esc(d.label)} · ${esc(d.title)}</b><div class="small muted">${d.exercises.map(e => esc(e.name + " " + scheme(e) + (e.drop ? " ↘ dropset" : ""))).join(" · ")}</div></div>`).join("")}
     <button class="btn-primary" data-act="imp-save">Guardar y usar esta rutina</button></div>`;
 }
 
